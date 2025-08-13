@@ -1,0 +1,224 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT Clone</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+</head>
+<body id="chat-body">
+
+  <h1 class="header">Chat with GPT</h1>
+
+  <form action="/chat" method="post">
+      <input type="text" name="user_input"  placeholder="Type your message..."  id="user-input">
+      <button type="submit" class="send-button">Send</button>
+  </form>
+  <form method="post" action="/clear">
+  <button type="submit" class="clear-chat send-button" >Clear Chat</button>
+  </form>
+  <form method="get" action="/new">
+  <button type="submit" class="send-button">New Chat</button>
+  </form>
+  <form method="get" action="/profile">
+    <button type="submit" class="send-button">profile</button>
+  </form>
+  <form method="get" action="/logout">
+  <button type="submit" class="send-button"> Logout</button>
+  </form>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if success %}
+    <div class="success">{{ success }}</div>
+  {% endif %}
+{% if chat_history %}
+  <div class="chat-box">
+    {% for message in chat_history %}
+      {% if message.role =='user' %}
+        <p><strong>You:</strong> {{ message.content}}</p>
+      {% elif message.role == 'assistant' %}
+        <p><strong>GPT:</strong> {{ message.content }}</p>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const form = document.querySelector("form");
+      const submitBtn = form.querySelector("button[type=submit]");
+      form.addEventListener("submit", function () {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Sending...";
+      });
+    });
+  </script>
+
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT Clone</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+      background-color: #f3f3f3;
+    }
+    .sidebar {
+      width: 240px;
+      background-color: #202123;
+      color: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sidebar h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+    .sidebar form button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      background-color: #343541;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .main {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .chat-header h2 {
+      margin: 0;
+    }
+    .username {
+      font-size: 16px;
+      color: #444;
+      font-weight: bold;
+    }
+    .chat-box {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding-right: 10px;
+      margin-bottom: 20px;
+    }
+    .chat-message {
+      width: fit-content;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      word-wrap: break-word;
+    }
+    .chat-message.user {
+      background-color: #d1e7dd;
+      margin-left: auto;
+      text-align: right;
+    }
+    .chat-message.assistant {
+      background-color: #e2e3e5;
+      margin-right: auto;
+      text-align: left;
+    }
+    .chat-input {
+      display: flex;
+      margin-top: auto;
+    }
+    #user-input {
+      flex-grow: 1;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .send-button {
+      padding: 10px 20px;
+      background-color: #10a37f;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <h2>ChatGPT</h2>
+      <form method="get" action="/new">
+        <button type="submit">New Chat</button>
+      </form>
+      <form method="get" action="/profile">
+        <button type="submit">Chat History</button>
+      </form>
+    </div>
+    <form method="get" action="/logout">
+      <button type="submit">Logout</button>
+    </form>
+  </div>
+
+  <div class="main">
+    <div class="chat-header">
+      <h2>Chat with GPT</h2>
+      {% if username %}
+        <span class="username">👤 {{ username }}</span>
+      {% endif %}
+    </div>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+      <div class="success">{{ success }}</div>
+    {% endif %}
+
+    {% if chat_history %}
+    <div class="chat-box">
+      {% for message in chat_history %}
+        {% if message.role == 'user' %}
+          <div class="chat-message user">
+            <p>{{ message.content }}</p>
+          </div>
+        {% elif message.role == 'assistant' %}
+          <div class="chat-message assistant">
+            <p>{{ message.content }}</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form class="chat-input" action="/chat" method="post">
+      <input type="text" name="user_input" placeholder="Type your message..." id="user-input">
+      <button type="submit" class="send-button">Send</button>
+    </form>
+  </div>
+</body>
+</html>
